@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "820863045757",
+    "project_id": "pizzadolce-mb",
+    "storage_bucket": "pizzadolce-mb.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:820863045757:android:30j9es9v30ltnk3lqera90nijpcapplp",
+        "android_client_info": {
+          "package_name": "com.pizzadolce.mb"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "820863045757-bchip9abkhu4h8om190hmmg7sd6t6cq2.apps.googleusercontent.com",
+          "client_type": 3
+        },
+        {
+          "client_id": "820863045757-30j9es9v30ltnk3lqera90nijpcapplp.apps.googleusercontent.com",
+          "client_type": 1,
+          "client_info": {
+            "mobilesdk_app_id": "1:820863045757:android:30j9es9v30ltnk3lqera90nijpcapplp",
+            "android_client_info": {
+              "package_name": "com.pizzadolce.mb"
+            }
+          },
+          "oauth_client_info": {
+            "package_name": "com.pizzadolce.mb",
+            "sha1_cert_fingerprints": [
+              "DA:39:A3:EE:5E:6B:4B:0D:32:55:BF:EF:95:60:18:90:AF:D8:07:09"
+            ]
+          }
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcDefGhIjKlMnOpQrStUvWxYz123456789"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "820863045757-bchip9abkhu4h8om190hmmg7sd6t6cq2.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+} 
