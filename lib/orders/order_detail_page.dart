@@ -78,7 +78,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         _loading = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi tải đơn hàng: $e')),
+        SnackBar(content: Text('Failed to load order: $e')),
       );
     } finally {
       _isRefreshing = false;
@@ -132,21 +132,21 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   String _orderStatusText(String status) {
     switch (status.toUpperCase()) {
       case 'WAITING_PAYMENT':
-        return 'Chờ thanh toán';
+        return 'Waiting for payment';
       case 'PREPARING':
-        return 'Đang chuẩn bị';
+        return 'Preparing';
       case 'READY':
-        return 'Sẵn sàng';
+        return 'Ready';
       case 'WAITING_FOR_SHIPPER':
-        return 'Chờ tài xế';
+        return 'Waiting for driver';
       case 'DELIVERING':
-        return 'Đang giao';
+        return 'Delivering';
       case 'DELIVERED':
-        return 'Đã giao';
+        return 'Delivered';
       case 'COMPLETED':
-        return 'Hoàn thành';
+        return 'Completed';
       case 'CANCELLED':
-        return 'Đã hủy';
+        return 'Cancelled';
       default:
         return status;
     }
@@ -179,13 +179,13 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   String _deliveryStatusText(String status) {
     switch (status.toUpperCase()) {
       case 'PREPARING':
-        return 'Chuẩn bị';
+        return 'Preparing';
       case 'WAITING_FOR_SHIPPER':
-        return 'Chờ tài xế';
+        return 'Waiting for driver';
       case 'DELIVERING':
-        return 'Đang giao';
+        return 'Delivering';
       case 'DELIVERED':
-        return 'Đã giao';
+        return 'Delivered';
       default:
         return status;
     }
@@ -239,7 +239,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Đã sao chép mã đơn')),
+      const SnackBar(content: Text('Order number copied')),
     );
   }
 
@@ -289,7 +289,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             children: [
               ListTile(
                 leading: const Icon(Icons.edit, color: Colors.blue),
-                title: const Text('Chỉnh sửa đơn'),
+                title: const Text('Edit order'),
                 onTap: () async {
                   Navigator.of(context).pop();
                   await Navigator.of(context).push(
@@ -302,7 +302,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
               ),
               ListTile(
                 leading: const Icon(Icons.cancel, color: Colors.red),
-                title: const Text('Huỷ đơn'),
+                title: const Text('Cancel order'),
                 onTap: () {
                   Navigator.of(context).pop();
                   _showCancelDialog();
@@ -321,7 +321,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       return Scaffold(
         backgroundColor: Colors.grey[100],
         appBar: const HomeHeader(
-          title: 'Chi tiết đơn hàng',
+          title: 'Order details',
           showBackButton: true,
         ),
         body: ListView(
@@ -343,11 +343,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       return Scaffold(
         backgroundColor: Colors.grey[100],
         appBar: const HomeHeader(
-          title: 'Chi tiết đơn hàng',
+          title: 'Order details',
           showBackButton: true,
         ),
         body: const Center(
-          child: Text('Không tìm thấy đơn hàng'),
+          child: Text('Order not found'),
         ),
       );
     }
@@ -358,7 +358,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     return Scaffold(
       backgroundColor: Colors.grey[100],
       appBar: const HomeHeader(
-        title: 'Chi tiết đơn hàng',
+        title: 'Order details',
         showBackButton: true,
       ),
       body: RefreshIndicator(
@@ -380,7 +380,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                         Row(
                           children: [
                             Semantics(
-                              label: 'Đếm ngược thanh toán',
+                              label: 'Payment countdown',
                               child: Icon(Icons.timer, color: Colors.orange[700]),
                             ),
                             const SizedBox(width: 8),
@@ -419,7 +419,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                         children: [
                           Expanded(
                             child: Text(
-                              'Đơn hàng #${_order!.orderNumber?? '-'}',
+                              'Order #${_order!.orderNumber?? '-'}',
                               style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -451,7 +451,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Text('Mã đơn: #'),
+                                const Text('Order no.: #'),
                                 Text(_order!.orderNumber ?? '-'),
                                 const SizedBox(width: 4),
                                 InkWell(
@@ -461,7 +461,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                               ],
                             ),
                           ),
-                          _metaPill(text: 'Ngày tạo: ${_formatDateTime(_order!.createdAt)}'),
+                          _metaPill(text: 'Created: ${_formatDateTime(_order!.createdAt)}'),
                           if ((_order!.deliveryStatus ?? '').isNotEmpty)
                             _metaPill(
                               child: Row(

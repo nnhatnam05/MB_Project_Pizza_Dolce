@@ -5,6 +5,7 @@ import '../widgets/home_header.dart';
 import '../widgets/home_footer.dart';
 import 'order_detail_page.dart';
 import 'detail_delivery_page.dart';
+import '../complaints/complaint_start_page.dart';
 import 'package:intl/intl.dart';
 
 class OrderHistoryPage extends StatefulWidget {
@@ -60,7 +61,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
         _loading = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi tải đơn hàng: $e')),
+        SnackBar(content: Text('Failed to load orders: $e')),
       );
     }
   }
@@ -150,24 +151,24 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
     final deliveryStatus = status?.toUpperCase();
     switch (deliveryStatus) {
       case 'WAITING_PAYMENT':
-        return 'Chờ thanh toán';
+        return 'Waiting for payment';
       case 'PAID':
-        return 'Đã thanh toán';
+        return 'Paid';
       case 'CONFIRMED':
-        return 'Đã xác nhận';
+        return 'Confirmed';
       case 'PREPARING':
-        return 'Đang chuẩn bị';
+        return 'Preparing';
       case 'WAITING_FOR_SHIPPER':
-        return 'Chờ shipper';
+        return 'Waiting for shipper';
       case 'DELIVERING':
-        return 'Đang giao';
+        return 'Delivering';
       case 'COMPLETED':
-        return 'Hoàn thành';
+        return 'Completed';
       case 'CANCELLED':
       case 'REJECTED':
-        return 'Đã hủy';
+        return 'Cancelled';
       default:
-        return status ?? 'Không xác định';
+        return status ?? 'Unknown';
     }
   }
 
@@ -204,11 +205,11 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
   String _timeAgoShort(DateTime? t) {
     if (t == null) return '—';
     final s = DateTime.now().difference(t).inSeconds;
-    if (s < 60) return '$s giây trước';
+    if (s < 60) return '$s seconds ago';
     final m = (s / 60).floor();
-    if (m < 60) return '$m phút trước';
+    if (m < 60) return '$m minutes ago';
     final h = (m / 60).floor();
-    return '$h giờ trước';
+    return '$h hours ago';
   }
 
   bool _isInProgress(OrderResponseDTO order) {
@@ -217,13 +218,13 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
   }
 
   String _getCTAText(OrderResponseDTO order) {
-    final status = (order.status ?? '').toUpperCase();
-    final deliveryStatus = (order.deliveryStatus ?? '').toUpperCase();
+    final status = order.status.toUpperCase();
+    // final deliveryStatus = (order.deliveryStatus ?? '').toUpperCase();
     
-    if (status == 'WAITING_PAYMENT') return 'Thanh toán';
-    if (_isInProgress(order)) return 'Theo dõi';
-    if (status == 'COMPLETED') return 'Đặt lại';
-    return 'Xem chi tiết';
+    if (status == 'WAITING_PAYMENT') return 'Pay now';
+    if (_isInProgress(order)) return 'Track';
+    if (status == 'COMPLETED') return 'Re-order';
+    return 'View details';
   }
 
   void _handleOrderClick(OrderResponseDTO order) {
@@ -234,6 +235,16 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
         ),
       );
       return;
+    }
+    // Allow complaint button for delivered within 1 hour
+    final ds = (order.deliveryStatus ?? '').toUpperCase();
+    if (ds == 'DELIVERED' || ds == 'COMPLETED') {
+      // Mobile model does not have deliveredAt/completedAt yet; use createdAt to enable the button within 60 minutes after placing order
+      final deliveredAt = order.createdAt;
+      if (deliveredAt != null && DateTime.now().difference(deliveredAt).inMinutes <= 60) {
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => ComplaintStartPage(orderId: order.id)));
+        return;
+      }
     }
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -248,7 +259,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
     return Scaffold(
       backgroundColor: Colors.grey[100],
       appBar: const HomeHeader(
-        title: 'Lịch sử đơn hàng',
+        title: 'Order history',
         showBackButton: false,
       ),
       body: Column(
@@ -264,13 +275,13 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      _buildFilterButton('Tất cả', 'ALL', _filterCounts['ALL'] ?? 0),
+                      _buildFilterButton('All', 'ALL', _filterCounts['ALL'] ?? 0),
                       const SizedBox(width: 8),
-                      _buildFilterButton('Chờ thanh toán', 'WAITING_PAYMENT', _filterCounts['WAITING_PAYMENT'] ?? 0),
+                      _buildFilterButton('Waiting payment', 'WAITING_PAYMENT', _filterCounts['WAITING_PAYMENT'] ?? 0),
                       const SizedBox(width: 8),
-                      _buildFilterButton('Đang giao', 'DELIVERING_GROUP', _filterCounts['DELIVERING_GROUP'] ?? 0),
+                      _buildFilterButton('Delivering', 'DELIVERING_GROUP', _filterCounts['DELIVERING_GROUP'] ?? 0),
                       const SizedBox(width: 8),
-                      _buildFilterButton('Đã hủy', 'REJECTED', _filterCounts['REJECTED'] ?? 0),
+                      _buildFilterButton('Cancelled', 'REJECTED', _filterCounts['REJECTED'] ?? 0),
                     ],
                   ),
                 ),
@@ -282,7 +293,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                       child: OutlinedButton.icon(
                         onPressed: _loadOrders,
                         icon: const Icon(Icons.refresh, size: 18),
-                        label: const Text('Làm mới'),
+                        label: const Text('Refresh'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: scheme.primary,
                           side: BorderSide(color: scheme.primary),
@@ -293,7 +304,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                     if (_lastUpdatedAt != null) ...[
                       const SizedBox(width: 8),
                       Text(
-                        'Cập nhật ${_timeAgoShort(_lastUpdatedAt)}',
+                        'Updated ${_timeAgoShort(_lastUpdatedAt)}',
                         style: TextStyle(color: Colors.grey[600], fontSize: 12),
                       ),
                     ],
@@ -319,7 +330,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'Không có đơn hàng nào',
+                              'No orders',
                               style: TextStyle(
                                 fontSize: 18,
                                 color: Colors.grey[600],
@@ -327,7 +338,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                             ),
                             if (_statusFilter != 'ALL')
                               Text(
-                                'cho trạng thái đã chọn.',
+                                'for the selected status.',
                                 style: TextStyle(
                                   color: Colors.grey[500],
                                 ),
@@ -398,7 +409,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
     final scheme = Theme.of(context).colorScheme;
     
     return Semantics(
-      label: 'Lọc theo: $label ($count đơn hàng)',
+      label: 'Filter by: $label ($count orders)',
       button: true,
       child: GestureDetector(
         onTap: () {
@@ -431,7 +442,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: isActive ? Colors.white.withOpacity(0.2) : scheme.primary,
+                    color: isActive ? Colors.white.withValues(alpha: 0.2) : scheme.primary,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
@@ -452,12 +463,12 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
   }
 
   Widget _buildOrderCard(OrderResponseDTO order, ColorScheme scheme) {
-    final bool isExpanded = order.id != null && _expandedOrderIds.contains(order.id!);
+    final bool isExpanded = _expandedOrderIds.contains(order.id);
     final bool inProgress = _isInProgress(order);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
-      color: inProgress ? scheme.primaryContainer.withOpacity(0.1) : null,
+      color: inProgress ? scheme.primaryContainer.withValues(alpha: 0.1) : null,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: inProgress ? BorderSide(color: scheme.primary, width: 1.5) : BorderSide(color: Colors.grey[300]!)
@@ -483,7 +494,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                         ),
                         Expanded(
                           child: Text(
-                            'Đơn hàng #${order.orderNumber ?? order.id}',
+                            'Order #${order.orderNumber ?? order.id}',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 15,
@@ -515,21 +526,20 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                       ),
                       const SizedBox(width: 8),
                       Semantics(
-                        label: isExpanded ? 'Thu gọn thông tin' : 'Xem thêm thông tin',
+                        label: isExpanded ? 'Collapse details' : 'Expand for more details',
                         button: true,
                         child: IconButton(
                           onPressed: () {
-                            if (order.id == null) return;
                             setState(() {
-                              if (_expandedOrderIds.contains(order.id!)) {
-                                _expandedOrderIds.remove(order.id!);
+                              if (_expandedOrderIds.contains(order.id)) {
+                                _expandedOrderIds.remove(order.id);
                               } else {
-                                _expandedOrderIds.add(order.id!);
+                                _expandedOrderIds.add(order.id);
                               }
                             });
                           },
                           icon: Icon(isExpanded ? Icons.expand_less : Icons.expand_more),
-                          tooltip: isExpanded ? 'Thu gọn' : 'Xem thêm',
+                          tooltip: isExpanded ? 'Collapse' : 'Expand',
                           style: IconButton.styleFrom(
                             minimumSize: const Size(44, 44),
                           ),
@@ -547,7 +557,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      'Đặt lúc ${_formatDate(order.createdAt)}',
+                      'Placed at ${_formatDate(order.createdAt)}',
                       style: TextStyle(
                         color: Colors.grey[600],
                         fontSize: 13,
@@ -568,14 +578,14 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
               if (isExpanded) ...[
                 const SizedBox(height: 12),
                 if (order.deliveryAddress != null && order.deliveryAddress!.isNotEmpty) ...[
-                  _buildInfoRow('Người nhận:', order.recipientName ?? 'N/A'),
-                  _buildInfoRow('SĐT nhận:', order.recipientPhone ?? 'N/A'),
-                  _buildInfoRow('Địa chỉ:', order.deliveryAddress!),
+                  _buildInfoRow('Recipient:', order.recipientName ?? 'N/A'),
+                  _buildInfoRow('Phone:', order.recipientPhone ?? 'N/A'),
+                  _buildInfoRow('Address:', order.deliveryAddress!),
                   const SizedBox(height: 8),
                 ],
                 if (order.foodList != null && order.foodList!.isNotEmpty) ...[
                   const Text(
-                    'Món ăn:',
+                    'Items:',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
@@ -598,7 +608,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                     Padding(
                       padding: const EdgeInsets.only(left: 8),
                       child: Text(
-                        '• ... và ${order.foodList!.length - 3} món khác',
+                        '• ... and ${order.foodList!.length - 3} more items',
                         style: TextStyle(
                           color: Colors.grey[600],
                           fontSize: 12,
@@ -613,6 +623,16 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+                  if (((order.deliveryStatus ?? '').toUpperCase() == 'DELIVERED' || order.status.toUpperCase() == 'COMPLETED')
+                      && order.createdAt != null
+                      && DateTime.now().difference(order.createdAt!).inMinutes <= 60)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ComplaintStartPage(orderId: order.id))),
+                        child: const Text('Complaint/Refund'),
+                      ),
+                    ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(

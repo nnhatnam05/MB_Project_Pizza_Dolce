@@ -51,8 +51,8 @@ class DioClient {
             await AuthErrorHandler.handle401Error(_context!);
           }
           
-          // KHÔNG forward error để ẩn thông báo lỗi thô
-          return;
+          // Forward error to avoid hanging futures/UI
+          return handler.next(e);
         }
         handler.next(e);
       },

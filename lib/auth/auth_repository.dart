@@ -17,9 +17,9 @@ class AuthRepository {
         await AuthErrorHandler.handleError(GlobalContext.currentContext!, e);
       }
       
-      // Nếu là lỗi 401, không rethrow để ẩn thông báo lỗi thô
+      // If 401 unauthorized, throw a friendly English message
       if (AuthErrorHandler.isUnauthorizedError(e)) {
-        throw Exception('Phiên đăng nhập hết hạn');
+        throw Exception('Session expired. Please sign in again.');
       }
       
       rethrow;

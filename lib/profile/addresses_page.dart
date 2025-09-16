@@ -46,7 +46,7 @@ class _AddressesPageState extends State<AddressesPage> {
       await _loadAddresses();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã đặt làm địa chỉ mặc định')),
+          const SnackBar(content: Text('Set as default address')),
         );
       }
     } catch (e) {
@@ -71,12 +71,12 @@ class _AddressesPageState extends State<AddressesPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Xác nhận xóa'),
-        content: const Text('Bạn có chắc chắn muốn xóa địa chỉ này?'),
+        title: const Text('Confirm deletion'),
+        content: const Text('Are you sure you want to delete this address?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Hủy'),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -86,7 +86,7 @@ class _AddressesPageState extends State<AddressesPage> {
                   Navigator.of(context).pop();
                   _loadAddresses();
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Xóa địa chỉ thành công')),
+                    const SnackBar(content: Text('Address deleted successfully')),
                   );
                 }
               } catch (e) {
@@ -100,7 +100,7 @@ class _AddressesPageState extends State<AddressesPage> {
               backgroundColor: Colors.red,
             ),
             child: const Text(
-              'Xóa',
+              'Delete',
               style: TextStyle(color: Colors.white),
             ),
           ),
@@ -114,7 +114,7 @@ class _AddressesPageState extends State<AddressesPage> {
     return Scaffold(
       backgroundColor: Colors.grey[100],
       appBar: const HomeHeader(
-        title: 'Quản lý địa chỉ',
+        title: 'Address management',
         showBackButton: true,
       ),
       body: RefreshIndicator(
@@ -138,7 +138,7 @@ class _AddressesPageState extends State<AddressesPage> {
                           }
                         },
                         icon: const Icon(Icons.add),
-                        label: const Text('Thêm địa chỉ mới'),
+                        label: const Text('Add new address'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF232F54),
                           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -157,7 +157,7 @@ class _AddressesPageState extends State<AddressesPage> {
                                 Icon(Icons.location_off, size: 64, color: Colors.grey),
                                 SizedBox(height: 16),
                                 Text(
-                                  'Chưa có địa chỉ nào',
+                                  'No addresses yet',
                                   style: TextStyle(fontSize: 18, color: Colors.grey),
                                 ),
                               ],
@@ -201,7 +201,7 @@ class _AddressesPageState extends State<AddressesPage> {
                                                           borderRadius: BorderRadius.circular(12),
                                                         ),
                                                         child: const Text(
-                                                          'Mặc định',
+                                                          'Default',
                                                           style: TextStyle(color: Colors.white, fontSize: 11),
                                                         ),
                                                       ),
@@ -243,7 +243,7 @@ class _AddressesPageState extends State<AddressesPage> {
                                                   children: [
                                                     Icon(Icons.edit, color: Colors.blue),
                                                     SizedBox(width: 8),
-                                                    Text('Chỉnh sửa'),
+                                                    Text('Edit'),
                                                   ],
                                                 ),
                                               ),
@@ -253,7 +253,7 @@ class _AddressesPageState extends State<AddressesPage> {
                                                   children: [
                                                     Icon(Icons.delete, color: Colors.red),
                                                     SizedBox(width: 8),
-                                                    Text('Xóa'),
+                                                    Text('Delete'),
                                                   ],
                                                 ),
                                               ),
@@ -264,7 +264,7 @@ class _AddressesPageState extends State<AddressesPage> {
                                                     children: [
                                                       Icon(Icons.check_circle, color: Colors.green),
                                                       SizedBox(width: 8),
-                                                      Text('Đặt mặc định'),
+                                                      Text('Set default'),
                                                     ],
                                                   ),
                                                 ),

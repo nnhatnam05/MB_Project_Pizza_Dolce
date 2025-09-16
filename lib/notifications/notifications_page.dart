@@ -29,7 +29,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       setState(() => _items = data);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Lỗi tải thông báo: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to load notifications: $e')));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -51,7 +51,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       });
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Không thể đánh dấu đã đọc: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Unable to mark as read: $e')));
     }
   }
 
@@ -60,7 +60,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Thông báo'),
+        title: const Text('Notifications'),
         centerTitle: true,
         backgroundColor: const Color(0xFF232F54),
         foregroundColor: Colors.white,
@@ -71,7 +71,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               setState(() => _unreadOnly = !_unreadOnly);
               _load();
             },
-            tooltip: _unreadOnly ? 'Hiển thị tất cả' : 'Chỉ chưa đọc',
+            tooltip: _unreadOnly ? 'Show all' : 'Unread only',
           )
         ],
       ),
@@ -80,7 +80,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : _items.isEmpty
-                ? ListView(children: const [SizedBox(height: 200), Center(child: Text('Không có thông báo'))])
+                ? ListView(children: const [SizedBox(height: 200), Center(child: Text('No notifications'))])
                 : ListView.separated(
                     padding: const EdgeInsets.all(12),
                     itemCount: _items.length,
@@ -173,7 +173,7 @@ class _NotificationCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          n.title.isEmpty ? 'Thông báo' : n.title,
+                          n.title.isEmpty ? 'Notification' : n.title,
                           style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black.withOpacity(0.85)),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -198,7 +198,7 @@ class _NotificationCard extends StatelessWidget {
                         color: _typeColor(n.type),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text('Mới', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                      child: const Text('New', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                     )
                   ]
                 ],

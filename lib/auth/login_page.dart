@@ -37,7 +37,7 @@ class _LoginPageState extends State<LoginPage> {
       await _repo.login(_emailCtrl.text.trim(), _passCtrl.text.trim());
       nav.pushNamedAndRemoveUntil('/home', (_) => false);
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Lỗi đăng nhập: $e')));
+      messenger.showSnackBar(SnackBar(content: Text('Login error: $e')));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -71,14 +71,14 @@ class _LoginPageState extends State<LoginPage> {
       print('Authentication: ${auth.idToken != null ? "ID Token available" : "No ID Token"}');
       
       final idToken = auth.idToken;
-      if (idToken == null) throw 'Không lấy được Google idToken (thiếu serverClientId hoặc Play services)';
+      if (idToken == null) throw 'Could not obtain Google idToken (missing serverClientId or Play services)';
       
       print('Calling backend with ID Token');
       await _repo.googleLogin(idToken);
       nav.pushNamedAndRemoveUntil('/home', (_) => false);
     } catch (e) {
       print('Google Sign-In Error: $e');
-      messenger.showSnackBar(SnackBar(content: Text('Lỗi Google Sign-In: $e')));
+      messenger.showSnackBar(SnackBar(content: Text('Google Sign-In error: $e')));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -108,7 +108,7 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 8),
                   const Text('Welcome back', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
-                  const Text('Đăng nhập để tiếp tục đặt món', style: TextStyle(color: Colors.white70)),
+                  const Text('Sign in to continue ordering', style: TextStyle(color: Colors.white70)),
                   const SizedBox(height: 20),
 
                   Card(
@@ -131,7 +131,7 @@ class _LoginPageState extends State<LoginPage> {
                             const SizedBox(height: 12),
                             TextFormField(
                               controller: _passCtrl,
-                              decoration: _inputDec('Mật khẩu', Icons.lock_outline).copyWith(
+                              decoration: _inputDec('Password', Icons.lock_outline).copyWith(
                                 suffixIcon: IconButton(
                                   icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off, color: brand),
                                   onPressed: () => setState(() => _obscure = !_obscure),
@@ -150,7 +150,7 @@ class _LoginPageState extends State<LoginPage> {
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                 ),
                                 onPressed: _loading ? null : _login,
-                                child: _loading ? const CircularProgressIndicator(color: Colors.white) : const Text('Đăng nhập'),
+                                child: _loading ? const CircularProgressIndicator(color: Colors.white) : const Text('Sign in'),
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -164,7 +164,7 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                                 onPressed: _loading ? null : _loginWithGoogle,
                                 icon: const Icon(Icons.g_mobiledata, size: 28),
-                                label: const Text('Đăng nhập với Google'),
+                                label: const Text('Sign in with Google'),
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -173,11 +173,11 @@ class _LoginPageState extends State<LoginPage> {
                               children: [
                                 TextButton(
                                   onPressed: () => Navigator.of(context).pushNamed('/signup'),
-                                  child: const Text('Tạo tài khoản'),
+                                  child: const Text('Create account'),
                                 ),
                                 TextButton(
                                   onPressed: () => Navigator.of(context).pushNamed('/forgot'),
-                                  child: const Text('Quên mật khẩu?'),
+                                  child: const Text('Forgot password?'),
                                 ),
                               ],
                             ),

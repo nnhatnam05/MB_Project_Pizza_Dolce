@@ -27,9 +27,9 @@ class ChatService {
         await AuthErrorHandler.handleError(GlobalContext.currentContext!, e);
       }
       
-      // Nếu là lỗi 401, không rethrow để ẩn thông báo lỗi thô
+      // If 401 unauthorized, throw a friendly English message
       if (AuthErrorHandler.isUnauthorizedError(e)) {
-        throw Exception('Phiên đăng nhập hết hạn');
+        throw Exception('Session expired. Please sign in again.');
       }
       
       rethrow;
@@ -40,7 +40,10 @@ class ChatService {
   bool _connected = false;
   String? _sessionId;
   StreamController<Map<String, dynamic>>? _messageController;
-  Stream<Map<String, dynamic>> get messages => _messageController!.stream;
+  Stream<Map<String, dynamic>> get messages {
+    _messageController ??= StreamController<Map<String, dynamic>>.broadcast();
+    return _messageController!.stream;
+  }
   
   // Connection status stream
   Stream<bool> get connectionStatus => Stream.periodic(const Duration(milliseconds: 500), (_) => _connected);
@@ -172,6 +175,9 @@ class ChatService {
     _sessionId = sessionId;
     _stompClient?.deactivate();
 
+    // ensure message controller exists to avoid NPE when pushing events
+    _messageController ??= StreamController<Map<String, dynamic>>.broadcast();
+
     _stompClient = StompClient(
       config: StompConfig(
         url: AppConfig.wsNativeUrl,
@@ -224,7 +230,7 @@ class ChatService {
       try {
         if (body.isNotEmpty && (body.startsWith('{') || body.startsWith('['))) {
           final data = json.decode(body) as Map<String, dynamic>;
-          // Bỏ qua echo user để tránh duplicate ở UI
+          // Skip user echo to avoid duplicates in UI
           final type = data['type']?.toString();
           if (type == 'user') {
             return;

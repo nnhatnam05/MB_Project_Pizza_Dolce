@@ -43,7 +43,7 @@ class _SignupPageState extends State<SignupPage> {
         'password': _pass.text.trim(),
       });
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Lỗi đăng ký: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Sign up error: $e')));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -64,12 +64,12 @@ class _SignupPageState extends State<SignupPage> {
       final auth = await acc.authentication;
       final idToken = auth.idToken;
       if (idToken == null) {
-        throw 'Không lấy được Google idToken. Kiểm tra serverClientId (Web client ID) và Play Services.';
+        throw 'Could not get Google idToken. Check serverClientId (Web client ID) and Play Services.';
       }
       await _repo.googleLogin(idToken);
       nav.pushNamedAndRemoveUntil('/home', (_) => false);
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Lỗi Google Sign-Up: $e')));
+      messenger.showSnackBar(SnackBar(content: Text('Google Sign-Up error: $e')));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -89,7 +89,7 @@ class _SignupPageState extends State<SignupPage> {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  const Text('Tạo tài khoản', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                  const Text('Create account', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 16),
                   Card(
                     elevation: 8,
@@ -110,13 +110,13 @@ class _SignupPageState extends State<SignupPage> {
                             const SizedBox(height: 12),
                             TextFormField(
                               controller: _name,
-                              decoration: _inputDec('Họ tên', Icons.person_outline),
+                              decoration: _inputDec('Full name', Icons.person_outline),
                               validator: ValidationUtils.validateName,
                             ),
                             const SizedBox(height: 12),
                             TextFormField(
                               controller: _pass,
-                              decoration: _inputDec('Mật khẩu', Icons.lock_outline).copyWith(
+                              decoration: _inputDec('Password', Icons.lock_outline).copyWith(
                                 suffixIcon: IconButton(
                                   icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off, color: brand),
                                   onPressed: () => setState(() => _obscure = !_obscure),
@@ -128,7 +128,7 @@ class _SignupPageState extends State<SignupPage> {
                             const SizedBox(height: 12),
                             TextFormField(
                               controller: _confirmPass,
-                              decoration: _inputDec('Xác nhận mật khẩu', Icons.lock_outline).copyWith(
+                              decoration: _inputDec('Confirm password', Icons.lock_outline).copyWith(
                                 suffixIcon: IconButton(
                                   icon: Icon(_obscureConfirm ? Icons.visibility : Icons.visibility_off, color: brand),
                                   onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
@@ -147,7 +147,7 @@ class _SignupPageState extends State<SignupPage> {
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                 ),
                                 onPressed: _loading ? null : _submit,
-                                child: _loading ? const CircularProgressIndicator(color: Colors.white) : const Text('Gửi mã xác thực'),
+                                child: _loading ? const CircularProgressIndicator(color: Colors.white) : const Text('Send verification code'),
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -161,7 +161,7 @@ class _SignupPageState extends State<SignupPage> {
                                 ),
                                 onPressed: _loading ? null : _signupWithGoogle,
                                 icon: const Icon(Icons.g_mobiledata, size: 28),
-                                label: const Text('Đăng ký với Google'),
+                                label: const Text('Sign up with Google'),
                               ),
                             )
                           ],
@@ -172,7 +172,7 @@ class _SignupPageState extends State<SignupPage> {
                   const SizedBox(height: 12),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Quay lại đăng nhập', style: TextStyle(color: Colors.white)),
+                    child: const Text('Back to Sign in', style: TextStyle(color: Colors.white)),
                   )
                 ],
               ),

@@ -177,7 +177,7 @@ class CustomerAppBar extends StatelessWidget implements PreferredSizeWidget {
         IconButton(
           icon: const Icon(Icons.notifications),
           onPressed: () => Navigator.of(context).pushNamed('/notifications'),
-          tooltip: 'Thông báo',
+          tooltip: 'Notifications',
         ),
         ValueListenableBuilder<List<CartItem>>(
           valueListenable: cartState,

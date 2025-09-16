@@ -73,11 +73,11 @@ class _CartPageState extends State<CartPage> {
                   const SizedBox(height: 8),
                   Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2))),
                   const SizedBox(height: 8),
-                  const Text('Chọn địa chỉ giao hàng', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text('Choose delivery address', style: TextStyle(fontWeight: FontWeight.bold)),
                   const Divider(),
                   Expanded(
                     child: list.isEmpty
-                      ? const Center(child: Text('Chưa có địa chỉ. Hãy thêm trong mục Địa chỉ.'))
+                      ? const Center(child: Text('No addresses. Please add one in Addresses.'))
                       : ListView.builder(
                           controller: controller,
                           itemCount: list.length,
@@ -115,7 +115,7 @@ class _CartPageState extends State<CartPage> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Lỗi tải địa chỉ: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to load addresses: $e')));
     }
   }
 
@@ -135,11 +135,11 @@ class _CartPageState extends State<CartPage> {
         final confirm = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Đơn đang chờ thanh toán'),
-            content: Text('Bạn đang có đơn #${w.orderNumber ?? w.id} chờ thanh toán. Hủy đơn này để tạo đơn mới?'),
+            title: const Text('Order pending payment'),
+            content: Text('You have order #${w.orderNumber ?? w.id} waiting for payment. Cancel it to create a new order?'),
             actions: [
-              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Để sau')),
-              FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Hủy đơn')),
+              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Later')),
+              FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Cancel order')),
             ],
           ),
         );
@@ -159,7 +159,7 @@ class _CartPageState extends State<CartPage> {
     final code = _voucherCtrl.text.trim();
     if (code.isEmpty) {
       setState(() {
-        _voucherError = 'Vui lòng nhập mã voucher';
+        _voucherError = 'Please enter voucher code';
       });
       return;
     }
@@ -178,19 +178,19 @@ class _CartPageState extends State<CartPage> {
         // Capture context before async operations
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Đã áp dụng voucher! Tiết kiệm \$${_voucherDiscount.toStringAsFixed(2)}'))
+            SnackBar(content: Text('Voucher applied! Saved \$${_voucherDiscount.toStringAsFixed(2)}'))
           );
         }
       } else {
         setState(() {
-          _voucherError = result['message'] ?? 'Voucher không hợp lệ';
+          _voucherError = result['message'] ?? 'Invalid voucher';
           _appliedVoucher = null;
           _voucherDiscount = 0.0;
         });
       }
     } catch (e) {
       setState(() {
-        _voucherError = 'Lỗi kiểm tra voucher: $e';
+        _voucherError = 'Failed to validate voucher: $e';
         _appliedVoucher = null;
         _voucherDiscount = 0.0;
       });
@@ -217,7 +217,7 @@ class _CartPageState extends State<CartPage> {
   Widget build(BuildContext context) {
     final items = cartState.value;
     return Scaffold(
-      appBar: AppBar(title: const Text('Giỏ hàng')),
+      appBar: AppBar(title: const Text('Cart')),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
@@ -268,7 +268,7 @@ class _CartPageState extends State<CartPage> {
           if (items.isEmpty)
             const Padding(
               padding: EdgeInsets.all(24.0),
-              child: Center(child: Text('Chưa có món nào')),
+              child: Center(child: Text('No items')),
             ),
 
           const SizedBox(height: 12),
@@ -279,7 +279,7 @@ class _CartPageState extends State<CartPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Địa chỉ giao hàng', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text('Delivery address', style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   if (_address != null)
                     Column(
@@ -291,21 +291,21 @@ class _CartPageState extends State<CartPage> {
                       ],
                     )
                   else
-                    const Text('Chưa chọn địa chỉ'),
+                    const Text('No address selected'),
                   const SizedBox(height: 8),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: OutlinedButton.icon(
                       onPressed: _pickAddress,
                       icon: const Icon(Icons.location_on_outlined),
-                      label: const Text('Chọn địa chỉ'),
+                      label: const Text('Choose address'),
                     ),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _noteCtrl,
                     decoration: const InputDecoration(
-                      labelText: 'Ghi chú (tuỳ chọn)',
+                      labelText: 'Note (optional)',
                       border: OutlineInputBorder(),
                     ),
                     maxLines: 2,
@@ -324,20 +324,20 @@ class _CartPageState extends State<CartPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Phương thức thanh toán', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text('Payment method', style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   RadioListTile<String>(
                     value: 'PAYOS',
                     groupValue: _paymentMethod,
                     onChanged: (v) => setState(() => _paymentMethod = v!),
-                    title: const Text('Chuyển khoản PayOS'),
+                    title: const Text('Pay by PayOS transfer'),
                     secondary: const Icon(Icons.qr_code),
                   ),
                   RadioListTile<String>(
                     value: 'CASH',
                     groupValue: _paymentMethod,
                     onChanged: (v) => setState(() => _paymentMethod = v!),
-                    title: const Text('Tiền mặt khi nhận hàng'),
+                    title: const Text('Cash on delivery'),
                     secondary: const Icon(Icons.payments_outlined),
                   ),
                 ],
@@ -360,7 +360,7 @@ class _CartPageState extends State<CartPage> {
                       TextButton.icon(
                         onPressed: _viewMyVouchers,
                         icon: const Icon(Icons.card_giftcard),
-                        label: const Text('Xem voucher của tôi'),
+                        label: const Text('View my vouchers'),
                       ),
                     ],
                   ),
@@ -372,15 +372,15 @@ class _CartPageState extends State<CartPage> {
                           child: TextField(
                             controller: _voucherCtrl,
                             decoration: const InputDecoration(
-                              labelText: 'Nhập mã voucher',
-                              hintText: 'Ví dụ: SALE10',
+                              labelText: 'Enter voucher code',
+                              hintText: 'Eg: SALE10',
                             ),
                           ),
                         ),
                         const SizedBox(width: 8),
                         ElevatedButton(
                           onPressed: _validateVoucher,
-                          child: const Text('Áp dụng'),
+                          child: const Text('Apply'),
                         ),
                       ],
                     ),
@@ -401,13 +401,13 @@ class _CartPageState extends State<CartPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text('✅ ${_appliedVoucher!['code']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                                Text('Giảm: -\$${_voucherDiscount.toStringAsFixed(2)}', style: const TextStyle(color: Colors.green)),
+                                Text('Discount: -\$${_voucherDiscount.toStringAsFixed(2)}', style: const TextStyle(color: Colors.green)),
                               ],
                             ),
                           ),
                           TextButton(
                             onPressed: _removeVoucher,
-                            child: const Text('Xoá'),
+                            child: const Text('Remove'),
                           ),
                         ],
                       ),
@@ -421,10 +421,10 @@ class _CartPageState extends State<CartPage> {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Text('Xuất HĐ'),
+                      const Text('Send invoice'),
                       const SizedBox(width: 8),
                       Tooltip(
-                        message: 'Gửi hoá đơn điện tử qua email sau khi thanh toán',
+                        message: 'Send e-invoice via email after payment',
                         child: Switch(
                           value: _needInvoice,
                           onChanged: (v) => setState(() => _needInvoice = v)
@@ -447,7 +447,7 @@ class _CartPageState extends State<CartPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Tạm tính:'),
+                      const Text('Subtotal:'),
                       Text('\$${_subtotal.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold)),
                     ],
                   ),
@@ -456,7 +456,7 @@ class _CartPageState extends State<CartPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Giảm voucher:'),
+                        const Text('Voucher discount:'),
                         Text('-\$${_voucherDiscount.toStringAsFixed(2)}', style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
                       ],
                     ),
@@ -465,7 +465,7 @@ class _CartPageState extends State<CartPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Tổng cộng:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      const Text('Total:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                       Text('\$${_total.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.blue)),
                     ],
                   ),
@@ -483,15 +483,15 @@ class _CartPageState extends State<CartPage> {
                 final messenger = ScaffoldMessenger.of(context);
                 
                 if (cartState.value.isEmpty) {
-                  messenger.showSnackBar(const SnackBar(content: Text('Giỏ hàng trống')));
+                  messenger.showSnackBar(const SnackBar(content: Text('Cart is empty')));
                   return;
                 }
                 if (_address == null) {
-                  messenger.showSnackBar(const SnackBar(content: Text('Chọn địa chỉ giao hàng')));
+                  messenger.showSnackBar(const SnackBar(content: Text('Please choose a delivery address')));
                   return;
                 }
                 if (_total < 15.0) {
-                  messenger.showSnackBar(const SnackBar(content: Text('Tổng tối thiểu 15 USD')));
+                  messenger.showSnackBar(const SnackBar(content: Text('Minimum total is 15 USD')));
                   return;
                 }
                 setState(() => _creating = true);
@@ -519,16 +519,16 @@ class _CartPageState extends State<CartPage> {
                   if (!mounted) return;
                   cartState.clear();
                   
-                  messenger.showSnackBar(SnackBar(content: Text('Tạo đơn thành công (#${res.orderNumber ?? res.id})')));
+                  messenger.showSnackBar(SnackBar(content: Text('Order created successfully (#${res.orderNumber ?? res.id})')));
                   if (_paymentMethod == 'CASH') {
-                    // Tiền mặt: đi thẳng đến theo dõi giao hàng
+                    // Cash: navigate to delivery tracking directly
                     navigator.pushReplacement(
                       MaterialPageRoute(
                         builder: (_) => OrderDetailPage(orderId: res.id),
                       ),
                     );
                   } else {
-                    // PayOS: mở trang thanh toán
+                    // PayOS: open payment page
                     navigator.pushReplacement(
                       MaterialPageRoute(
                         builder: (_) => PaymentPage(
@@ -547,14 +547,14 @@ class _CartPageState extends State<CartPage> {
                       if (data is Map && data['message'] is String) msg = data['message'];
                       else if (data is String && data.isNotEmpty) msg = data;
                     }
-                    messenger.showSnackBar(SnackBar(content: Text('Lỗi tạo đơn: $msg')));
+                    messenger.showSnackBar(SnackBar(content: Text('Failed to create order: $msg')));
                   }
                 } finally {
                   if (mounted) setState(() => _creating = false);
                 }
               },
               icon: const Icon(Icons.check_circle_outline),
-              label: _creating ? const CircularProgressIndicator(color: Colors.white) : const Text('Đặt hàng'),
+              label: _creating ? const CircularProgressIndicator(color: Colors.white) : const Text('Place order'),
             ),
           ),
         ],
